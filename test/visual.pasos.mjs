@@ -27,6 +27,13 @@ export default async ({ ir, js, captura, clic, escribir, esperar }) => {
   await captura('04-mis-plazos', true);
   const n = await js("document.querySelectorAll('.plazo-item').length");
   if (n !== 1) throw new Error('Debería haber 1 plazo guardado y hay ' + n);
+  // Al abrir un plazo guardado, el texto de la fecha corresponde a la casilla «notificación electrónica sin abrir»
+  await clic('[data-vista="plazo"]');
+  await clic('#electronica');
+  await clic('[data-vista="mis"]');
+  await clic('[data-accion="ver"]');
+  const [marcada, etiqueta] = await js("[document.querySelector('#electronica').checked, document.querySelector('#etq-fecha').textContent]");
+  if (marcada || !etiqueta.includes('recibiste')) throw new Error('El texto de la fecha no corresponde a la casilla: ' + etiqueta);
   // Puentes
   await clic('[data-vista="puentes"]');
   await escribir('#p-año', '2027');
