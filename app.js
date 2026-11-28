@@ -60,10 +60,10 @@ function aplicarTipo() {
   calcular();
 }
 f.tipo.addEventListener('change', aplicarTipo);
-f.electronica.addEventListener('change', () => {
+const etiquetaFecha = () => {
   $('#etq-fecha').textContent = f.electronica.checked ? 'Día en que la pusieron a tu disposición' : 'Día en que recibiste la notificación';
-  calcular();
-});
+};
+f.electronica.addEventListener('change', () => { etiquetaFecha(); calcular(); });
 for (const k of ['fecha', 'cantidad', 'unidad', 'regimen']) f[k].addEventListener('input', calcular);
 
 function datosFormulario() {
@@ -265,7 +265,7 @@ async function pintarMisPlazos() {
       f.tipo.value = pl.tipo; $('#ley').textContent = TIPOS.find((t) => t.id === pl.tipo)?.ley || '';
       $('#campo-regimen').hidden = pl.tipo !== 'otro';
       f.fecha.value = pl.notificacion; f.cantidad.value = pl.cantidad; f.unidad.value = pl.unidad; f.regimen.value = pl.regimen;
-      f.electronica.checked = !!pl.electronicaSinAbrir;
+      f.electronica.checked = !!pl.electronicaSinAbrir; etiquetaFecha();
       irA('plazo'); calcular();
     }
   }));
