@@ -218,18 +218,31 @@ export function buscarPuentes(año, cal, opciones = {}) {
   return candidatos;
 }
 
-// Elige los mejores puentes sin solaparse hasta gastar como mucho 'presupuesto' días.
+// Elige los puentes sin solaparse que dan más días libres en total gastando como mucho 'presupuesto' días
+// (si empatan, el plan que gasta menos días). Búsqueda exacta: elegir por rendimiento uno a uno dejaba
+// días sin usar y planes peores (p. ej., Andalucía 2026 con 3 días: 4 días libres en vez de 9).
 export function planDePuentes(candidatos, presupuesto) {
+  const c = [...candidatos].sort((a, b) => a.hasta.localeCompare(b.hasta) || a.desde.localeCompare(b.desde));
+  const B = Math.max(0, Math.min(Math.floor(Number(presupuesto) || 0), c.reduce((s, x) => s + x.pedir.length, 0)));
+  // previo[i]: último candidato que termina antes de que empiece el i (sin días en común).
+  const previo = c.map((x, i) => { let j = i - 1; while (j >= 0 && c[j].hasta >= x.desde) j--; return j; });
+  // mejor[i][b] = [días libres, días gastados] usando los i primeros candidatos y como mucho b días.
+  const mejor = [new Array(B + 1).fill([0, 0])], tomado = [[]];
+  for (let i = 1; i <= c.length; i++) {
+    const fila = mejor[i - 1].slice(), t = new Array(B + 1).fill(false), k = c[i - 1].pedir.length;
+    for (let b = k; b <= B; b++) {
+      const base = mejor[previo[i - 1] + 1][b - k], con = [base[0] + c[i - 1].libres, base[1] + k];
+      if (con[0] > fila[b][0] || (con[0] === fila[b][0] && con[1] < fila[b][1])) { fila[b] = con; t[b] = true; }
+    }
+    mejor.push(fila); tomado.push(t);
+  }
   const elegidos = [];
-  let usados = 0;
-  for (const c of candidatos) {
-    if (usados + c.pedir.length > presupuesto) continue;
-    if (elegidos.some((e) => !(c.hasta < e.desde || c.desde > e.hasta))) continue;
-    elegidos.push(c);
-    usados += c.pedir.length;
+  for (let i = c.length, b = B; i > 0;) {
+    if (tomado[i][b]) { elegidos.push(c[i - 1]); b -= c[i - 1].pedir.length; i = previo[i - 1] + 1; } else i--;
   }
   elegidos.sort((a, b) => a.desde.localeCompare(b.desde));
-  return { elegidos, usados, libresTotales: elegidos.reduce((s, c) => s + c.libres, 0) };
+  const usados = elegidos.reduce((s, x) => s + x.pedir.length, 0);
+  return { elegidos, usados, libresTotales: elegidos.reduce((s, x) => s + x.libres, 0) };
 }
 
 // ---------- Recordatorios en el calendario (.ics) ----------

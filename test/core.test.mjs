@@ -112,6 +112,18 @@ test('puentes de 2027 en el País Vasco: el 7 de octubre', () => {
   assert.equal(oct.libres, 6); // del jueves 7 al martes 12
 });
 
+test('el plan de puentes aprovecha bien los días de vacaciones', () => {
+  // Andalucía 2026 con 3 días: Semana Santa entera (del 28 de marzo al 5 de abril), no un solo puente de 4 días.
+  const an = planDePuentes(buscarPuentes(2026, cal('AN')), 3);
+  assert.equal(an.libresTotales, 9);
+  assert.deepEqual(an.elegidos.map((x) => x.desde), ['2026-03-28']);
+  // Madrid 2027 con 6 días: 4-5 de enero, Semana Santa y 7 de diciembre = 21 días libres gastando los 6.
+  const md = planDePuentes(buscarPuentes(2027, cal('MD')), 6);
+  assert.equal(md.libresTotales, 21);
+  assert.equal(md.usados, 6);
+  for (let i = 1; i < md.elegidos.length; i++) assert.ok(md.elegidos[i - 1].hasta < md.elegidos[i].desde); // sin solaparse
+});
+
 test('días hábiles restantes y archivo de calendario', () => {
   const c = cal('MD');
   assert.equal(habilesRestantes('2026-12-04', '2026-12-10', c), 2); // solo 9 y 10: el 7 y el 8 son festivos
