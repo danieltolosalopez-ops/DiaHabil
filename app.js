@@ -187,6 +187,7 @@ function abrirGuardar() {
   $('#g-nota').textContent = esNativa
     ? 'Te avisaremos 3 días antes, el día antes y el mismo día a las 9:00.'
     : 'En la web no podemos avisarte: después de guardarlo, pulsa «Añadir al calendario».';
+  dlg.returnValue = ''; // si no, cerrar con Esc (Firefox, Safari) repetiría el último «guardar»
   if (dlg.showModal) dlg.showModal(); else guardarPlazo();
 }
 dlg.addEventListener('close', () => { if (dlg.returnValue === 'guardar') guardarPlazo(); });
