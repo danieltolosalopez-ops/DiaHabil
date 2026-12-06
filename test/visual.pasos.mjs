@@ -23,6 +23,10 @@ export default async ({ ir, js, captura, clic, escribir, esperar }) => {
   await escribir('#g-titulo', 'Recurso contra la sanción');
   await js("document.querySelector('#dlg-guardar').close('guardar')");
   await esperar(400);
+  // Cerrar el diálogo sin elegir (tecla Esc en Firefox o Safari) no debe guardar el plazo otra vez
+  await clic('#btn-guardar');
+  await js("document.querySelector('#dlg-guardar').close()");
+  await esperar(400);
   await clic('[data-vista="mis"]');
   await captura('04-mis-plazos', true);
   const n = await js("document.querySelectorAll('.plazo-item').length");
