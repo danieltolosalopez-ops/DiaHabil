@@ -38,7 +38,8 @@ export async function programarAvisos(lista) {
     const pend = await LN.getPending();
     if (pend.notifications?.length) await LN.cancel({ notifications: pend.notifications.map((n) => ({ id: n.id })) });
     const ahora = Date.now();
-    const futuros = lista.filter((a) => a.fecha.getTime() > ahora + 60_000).slice(0, 60); // Android limita los pendientes
+    // iPhone admite 64 avisos pendientes: nos quedamos con los 60 más cercanos.
+    const futuros = lista.filter((a) => a.fecha.getTime() > ahora + 60_000).sort((a, b) => a.fecha - b.fecha).slice(0, 60);
     if (!futuros.length) return true;
     await LN.schedule({
       notifications: futuros.map((a) => ({
